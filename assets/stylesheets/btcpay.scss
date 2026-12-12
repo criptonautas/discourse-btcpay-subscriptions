@@ -201,25 +201,29 @@
 }
 
 // Side by side on desktop, one column on a phone; cards keep a readable
-// width and the pair sits centered instead of filling the page.
+// width and the row sits centered instead of filling the page. Flex, not
+// grid: auto-fit counts columns by the max width and wraps three to 2 + 1.
 .btcpay-plans {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 24rem));
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 1.25em;
   margin: 0 0 1.5em;
   padding: 0;
   border: none;
 
-  // Floated, the legend becomes a grid item, so it can span and align
+  // Floated, the legend becomes a flex item, so it can take a row and align
   &__legend {
     float: inline-start;
-    width: 100%;
-    grid-column: 1 / -1;
-    text-align: end;
+    flex: 1 0 100%;
+    text-align: center;
     padding: 0;
-    margin-bottom: 0.75em;
-    font-weight: bold;
+    margin-bottom: 1.5em;
+    font-family: var(--heading-font-family, inherit);
+    font-size: var(--font-up-3);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
     color: var(--primary);
   }
 }
@@ -229,7 +233,9 @@
 .btcpay-plan {
   position: relative;
   display: flex;
+  flex: 1 1 16rem;
   flex-direction: column;
+  max-width: 24rem;
 
   // Core styles a label as flex-start, which shrinks the body to the left
   align-items: stretch;
@@ -255,6 +261,26 @@
   &.is-selected {
     border-color: var(--tertiary);
     background: var(--tertiary-very-low, var(--secondary));
+  }
+
+  // The pick we point people to: brand border and a pill on the top edge
+  &.is-featured {
+    border-color: var(--tertiary);
+    box-shadow: 0 0.5em 1.5em -0.75em var(--tertiary);
+  }
+
+  &__ribbon {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.3em 0.9em;
+    border-radius: 999px;
+    background: var(--tertiary);
+    color: var(--secondary);
+    font-size: var(--font-down-1);
+    font-weight: 700;
+    white-space: nowrap;
   }
 
   &.is-current {
@@ -398,6 +424,15 @@
   &__note {
     text-align: center;
     color: var(--danger);
+  }
+}
+
+// Tablet and up: every plan on one row. A zero basis lets them all fit the
+// line, then they grow to the 24rem cap; the legend keeps its own row.
+@media (width >= 640px) {
+  .btcpay-plan {
+    flex-basis: 0;
+    min-width: 0;
   }
 }
 

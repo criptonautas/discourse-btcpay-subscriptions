@@ -168,7 +168,14 @@ export default class BtcpayCheckout extends Component {
 
   // Each plan carries how it relates to what the user already has
   get offers() {
-    return this.plans.map((plan) => {
+    // shortcut: the middle of an odd row is the featured one; move it to
+    // plan metadata if the order in BTCPay stops matching the pitch.
+    const featuredIndex =
+      this.plans.length >= 3 && this.plans.length % 2 === 1
+        ? (this.plans.length - 1) / 2
+        : -1;
+
+    return this.plans.map((plan, index) => {
       const isCurrent = plan.plan_id === this.currentPlanId;
       const cheaper =
         this.currentPrice !== null &&
@@ -177,6 +184,7 @@ export default class BtcpayCheckout extends Component {
       return {
         ...plan,
         cadenceLabel: cadenceLabel(plan),
+        isFeatured: index === featuredIndex,
         isCurrent,
         // Downgrades are a later feature; until then they are not selectable
         isBlocked: !isCurrent && cheaper,
@@ -396,8 +404,15 @@ export default class BtcpayCheckout extends Component {
                 class="btcpay-plan
                   {{if (eq this.selectedPlan plan.plan_id) 'is-selected'}}
                   {{if plan.isCurrent 'is-current'}}
-                  {{if plan.isBlocked 'is-blocked'}}"
+                  {{if plan.isBlocked 'is-blocked'}}
+                  {{if plan.isFeatured 'is-featured'}}"
               >
+                {{#if plan.isFeatured}}
+                  <span class="btcpay-plan__ribbon">
+                    {{i18n "btcpay.checkout.featured"}}
+                  </span>
+                {{/if}}
+
                 <input
                   type="radio"
                   class="btcpay-plan__radio"

@@ -180,3 +180,36 @@ acceptance("BTCPay | Tickets page without card payments", function (needs) {
     assert.dom(".btcpay-card-btn").doesNotExist();
   });
 });
+
+acceptance("BTCPay | Tickets page with three plans", function (needs) {
+  needs.user();
+  needs.settings({ btcpay_enabled: true });
+
+  needs.pretender((server, helper) => {
+    server.get("/btcpay/plans", () =>
+      helper.response({
+        plans: [
+          ...PLANS.plans,
+          {
+            plan_id: "plan-3",
+            label: "Pro",
+            group_name: "pro",
+            price: "50",
+            currency: "USD",
+            interval: "Yearly",
+          },
+        ],
+      })
+    );
+    server.get("/btcpay/subscription", () => noSubscription(helper));
+  });
+
+  test("features the middle plan", async function (assert) {
+    await visit("/tickets");
+
+    assert.dom(".btcpay-plan.is-featured").exists({ count: 1 });
+    assert
+      .dom(".btcpay-plan:nth-of-type(2).is-featured .btcpay-plan__ribbon")
+      .hasText("Most popular");
+  });
+});
