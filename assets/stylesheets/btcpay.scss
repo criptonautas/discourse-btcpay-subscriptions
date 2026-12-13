@@ -200,22 +200,19 @@
   margin: 1.5em 0;
 }
 
-// Side by side on desktop, one column on a phone; cards keep a readable
-// width and the row sits centered instead of filling the page. Flex, not
-// grid: auto-fit counts columns by the max width and wraps three to 2 + 1.
+// One centered row from tablet up, a sideways swipe on a phone. Cards keep
+// a readable width instead of filling the page. Flex, not grid: auto-fit
+// counts columns by the max width and wraps three to 2 + 1.
 .btcpay-plans {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.25em;
   margin: 0 0 1.5em;
   padding: 0;
   border: none;
 
-  // Floated, the legend becomes a flex item, so it can take a row and align
+  // Floated, the legend leaves the fieldset border and takes the full width,
+  // so it can center
   &__legend {
     float: inline-start;
-    flex: 1 0 100%;
+    width: 100%;
     text-align: center;
     padding: 0;
     margin-bottom: 1.5em;
@@ -225,6 +222,15 @@
     letter-spacing: -0.02em;
     line-height: 1.15;
     color: var(--primary);
+  }
+
+  &__track {
+    position: relative;
+    clear: both;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25em;
   }
 }
 
@@ -433,6 +439,31 @@
   .btcpay-plan {
     flex-basis: 0;
     min-width: 0;
+  }
+}
+
+// Phone: one card in view, its neighbours peeking in, swipe to move. The
+// padding keeps the featured pill and the focus ring inside the scroller.
+@media (width < 640px) {
+  .btcpay-plans__track {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.75em;
+    overflow-x: auto;
+    padding: 1em 0.25em 0.5em;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  // Core leaves labels content-box, which would add the padding to 80%
+  // and hide the neighbours behind the page margin
+  .btcpay-plan {
+    box-sizing: border-box;
+    flex: 0 0 80%;
+    max-width: none;
+    padding-inline: 1.25em;
+    scroll-snap-align: center;
   }
 }
 
