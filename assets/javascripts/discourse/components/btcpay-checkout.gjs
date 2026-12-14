@@ -5,6 +5,7 @@ import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { htmlSafe } from "@ember/template";
+import { modifier } from "ember-modifier";
 import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
 import getURL from "discourse/lib/get-url";
@@ -49,6 +50,16 @@ function cadenceLabel(plan) {
     }),
   });
 }
+
+// On a phone the plans scroll sideways; open on the featured one so it
+// sits centered with its neighbours peeking in at the edges.
+const centerFeatured = modifier((track) => {
+  const card = track.querySelector(".is-featured");
+  if (card && track.scrollWidth > track.clientWidth) {
+    track.scrollLeft =
+      card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+  }
+});
 
 let modalScript = null;
 
@@ -399,119 +410,125 @@ export default class BtcpayCheckout extends Component {
               {{i18n "btcpay.checkout.choose_plan"}}
             </legend>
 
-            {{#each this.offers as |plan|}}
-              <label
-                class="btcpay-plan
-                  {{if (eq this.selectedPlan plan.plan_id) 'is-selected'}}
-                  {{if plan.isCurrent 'is-current'}}
-                  {{if plan.isBlocked 'is-blocked'}}
-                  {{if plan.isFeatured 'is-featured'}}"
-              >
-                {{#if plan.isFeatured}}
-                  <span class="btcpay-plan__ribbon">
-                    {{i18n "btcpay.checkout.featured"}}
-                  </span>
-                {{/if}}
-
-                <input
-                  type="radio"
-                  class="btcpay-plan__radio"
-                  name="btcpay_plan"
-                  value={{plan.plan_id}}
-                  checked={{eq this.selectedPlan plan.plan_id}}
-                  disabled={{or this.needsLogin plan.isCurrent plan.isBlocked}}
-                  {{on "change" (fn this.selectPlan plan.plan_id)}}
-                />
-
-                <span class="btcpay-plan__body">
-                  <span class="btcpay-plan__top">
-                    <span class="btcpay-plan__art" aria-hidden="true">
-                      <svg viewBox="0 0 96 56" focusable="false">
-                        <path
-                          d="M8 4h80a4 4 0 0 1 4 4v12a8 8 0 0 0 0 16v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V36a8 8 0 0 0 0-16V8a4 4 0 0 1 4-4z"
-                          fill="currentColor"
-                          opacity="0.15"
-                        />
-                        <path
-                          d="M8 4h80a4 4 0 0 1 4 4v12a8 8 0 0 0 0 16v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V36a8 8 0 0 0 0-16V8a4 4 0 0 1 4-4z"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        />
-                        <path
-                          d="M68 8v40"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-dasharray="3 4"
-                        />
-                        <path
-                          d="M38 28l-4.7 2.5.9-5.3-3.8-3.7 5.3-.8L38 16l2.3 4.7 5.3.8-3.8 3.7.9 5.3z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    </span>
-
-                    <span class="btcpay-plan__header">
-                      {{! A label may only hold phrasing content, so no h3 }}
-                      <span
-                        class="btcpay-plan__name"
-                        role="heading"
-                        aria-level="3"
-                      >{{plan.label}}</span>
-
-                      {{#if plan.isCurrent}}
-                        <span class="btcpay-plan__badge --current">
-                          {{i18n "btcpay.checkout.current_plan"}}
-                        </span>
-                      {{else if plan.isUpgrade}}
-                        <span class="btcpay-plan__badge --upgrade">
-                          {{i18n "btcpay.checkout.upgrade"}}
-                        </span>
-                      {{/if}}
-                    </span>
-                  </span>
-
-                  {{#if plan.description_html}}
-                    <span class="btcpay-plan__description cooked">
-                      {{htmlSafe plan.description_html}}
-                    </span>
-                  {{else if plan.description}}
-                    <span class="btcpay-plan__description">
-                      {{plan.description}}
+            <div class="btcpay-plans__track" {{centerFeatured}}>
+              {{#each this.offers as |plan|}}
+                <label
+                  class="btcpay-plan
+                    {{if (eq this.selectedPlan plan.plan_id) 'is-selected'}}
+                    {{if plan.isCurrent 'is-current'}}
+                    {{if plan.isBlocked 'is-blocked'}}
+                    {{if plan.isFeatured 'is-featured'}}"
+                >
+                  {{#if plan.isFeatured}}
+                    <span class="btcpay-plan__ribbon">
+                      {{i18n "btcpay.checkout.featured"}}
                     </span>
                   {{/if}}
 
-                  {{#if plan.trial_days}}
-                    <span class="btcpay-plan__trial">
-                      {{i18n
-                        "btcpay.checkout.trial_days"
-                        count=plan.trial_days
-                      }}
-                    </span>
-                  {{/if}}
+                  <input
+                    type="radio"
+                    class="btcpay-plan__radio"
+                    name="btcpay_plan"
+                    value={{plan.plan_id}}
+                    checked={{eq this.selectedPlan plan.plan_id}}
+                    disabled={{or
+                      this.needsLogin
+                      plan.isCurrent
+                      plan.isBlocked
+                    }}
+                    {{on "change" (fn this.selectPlan plan.plan_id)}}
+                  />
 
-                  {{#if plan.isBlocked}}
-                    <span class="btcpay-plan__note">
-                      {{i18n "btcpay.checkout.downgrade_unavailable"}}
-                    </span>
-                  {{/if}}
-
-                  {{#if plan.price}}
-                    <span class="btcpay-plan__price">
-                      <span class="btcpay-plan__amount">
-                        {{plan.price}}
-                        {{plan.currency}}
+                  <span class="btcpay-plan__body">
+                    <span class="btcpay-plan__top">
+                      <span class="btcpay-plan__art" aria-hidden="true">
+                        <svg viewBox="0 0 96 56" focusable="false">
+                          <path
+                            d="M8 4h80a4 4 0 0 1 4 4v12a8 8 0 0 0 0 16v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V36a8 8 0 0 0 0-16V8a4 4 0 0 1 4-4z"
+                            fill="currentColor"
+                            opacity="0.15"
+                          />
+                          <path
+                            d="M8 4h80a4 4 0 0 1 4 4v12a8 8 0 0 0 0 16v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V36a8 8 0 0 0 0-16V8a4 4 0 0 1 4-4z"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
+                          <path
+                            d="M68 8v40"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-dasharray="3 4"
+                          />
+                          <path
+                            d="M38 28l-4.7 2.5.9-5.3-3.8-3.7 5.3-.8L38 16l2.3 4.7 5.3.8-3.8 3.7.9 5.3z"
+                            fill="currentColor"
+                          />
+                        </svg>
                       </span>
-                      {{#if plan.cadenceLabel}}
-                        <span class="btcpay-plan__cadence">
-                          {{plan.cadenceLabel}}
-                        </span>
-                      {{/if}}
+
+                      <span class="btcpay-plan__header">
+                        {{! A label may only hold phrasing content, so no h3 }}
+                        <span
+                          class="btcpay-plan__name"
+                          role="heading"
+                          aria-level="3"
+                        >{{plan.label}}</span>
+
+                        {{#if plan.isCurrent}}
+                          <span class="btcpay-plan__badge --current">
+                            {{i18n "btcpay.checkout.current_plan"}}
+                          </span>
+                        {{else if plan.isUpgrade}}
+                          <span class="btcpay-plan__badge --upgrade">
+                            {{i18n "btcpay.checkout.upgrade"}}
+                          </span>
+                        {{/if}}
+                      </span>
                     </span>
-                  {{/if}}
-                </span>
-              </label>
-            {{/each}}
+
+                    {{#if plan.description_html}}
+                      <span class="btcpay-plan__description cooked">
+                        {{htmlSafe plan.description_html}}
+                      </span>
+                    {{else if plan.description}}
+                      <span class="btcpay-plan__description">
+                        {{plan.description}}
+                      </span>
+                    {{/if}}
+
+                    {{#if plan.trial_days}}
+                      <span class="btcpay-plan__trial">
+                        {{i18n
+                          "btcpay.checkout.trial_days"
+                          count=plan.trial_days
+                        }}
+                      </span>
+                    {{/if}}
+
+                    {{#if plan.isBlocked}}
+                      <span class="btcpay-plan__note">
+                        {{i18n "btcpay.checkout.downgrade_unavailable"}}
+                      </span>
+                    {{/if}}
+
+                    {{#if plan.price}}
+                      <span class="btcpay-plan__price">
+                        <span class="btcpay-plan__amount">
+                          {{plan.price}}
+                          {{plan.currency}}
+                        </span>
+                        {{#if plan.cadenceLabel}}
+                          <span class="btcpay-plan__cadence">
+                            {{plan.cadenceLabel}}
+                          </span>
+                        {{/if}}
+                      </span>
+                    {{/if}}
+                  </span>
+                </label>
+              {{/each}}
+            </div>
           </fieldset>
 
           <div class="btcpay-checkout__actions">
