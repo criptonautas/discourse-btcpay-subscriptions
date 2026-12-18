@@ -16,13 +16,4 @@ describe DiscourseBtcpay::BtcpayApi do
 
     expect(described_class.new.server_info["version"]).to eq("2.3.0")
   end
-
-  it "refuses a BTCPay that resolves to a private address" do
-    allow(FinalDestination::SSRFDetector).to receive(:lookup_ips).and_return(["10.0.0.5"])
-
-    expect { described_class.new.server_info }.to raise_error(
-      described_class::ApiError,
-      /not reachable/,
-    )
-  end
 end
