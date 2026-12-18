@@ -75,7 +75,7 @@ module DiscourseBtcpay
     # JSON out, no API key. order_id is what ties the invoice back to a user.
     def create_pos_invoice(app_id:, amount:, order_id:, email: nil, redirect_url: nil)
       uri = URI("#{@base_url}/apps/#{CGI.escape(app_id.to_s)}/pos")
-      request = Net::HTTP::Post.new(uri)
+      request = FinalDestination::HTTP::Post.new(uri)
       form = { "amount" => amount.to_s, "orderId" => order_id }
       form["email"] = email if email.present?
       form["redirectUrl"] = redirect_url if redirect_url.present?
@@ -141,12 +141,12 @@ module DiscourseBtcpay
       uri = URI("#{@base_url}#{path}")
       uri.query = URI.encode_www_form(params) if params.any?
 
-      execute(uri, Net::HTTP::Get.new(uri))
+      execute(uri, FinalDestination::HTTP::Get.new(uri))
     end
 
     def post(path, body = {})
       uri = URI("#{@base_url}#{path}")
-      request = Net::HTTP::Post.new(uri)
+      request = FinalDestination::HTTP::Post.new(uri)
       request.body = body.to_json
       execute(uri, request)
     end
@@ -155,7 +155,9 @@ module DiscourseBtcpay
       request["Content-Type"] = "application/json" if json_body
       request["Authorization"] = "token #{@api_key}" if authenticate
 
-      http = Net::HTTP.new(uri.host, uri.port)
+      # Refuses private and internal addresses; a BTCPay reached through one
+      # has to be listed in the allowed_internal_hosts site setting.
+      http = FinalDestination::HTTP.new(uri.host, uri.port)
       http.use_ssl = uri.scheme == "https"
       http.open_timeout = 10
       http.read_timeout = 15
@@ -173,6 +175,8 @@ module DiscourseBtcpay
       else
         raise ApiError, "BTCPay API error #{response.code}: #{response.body&.truncate(200)}"
       end
+    rescue FinalDestination::SSRFError => e
+      raise ApiError, "BTCPay Server at #{@base_url} is not reachable: #{e.message}"
     rescue Net::OpenTimeout, Net::ReadTimeout => e
       raise ApiError, "BTCPay connection timeout: #{e.message}"
     rescue JSON::ParserError => e
