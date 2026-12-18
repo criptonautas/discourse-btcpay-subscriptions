@@ -442,8 +442,11 @@
   max-width: none;
   padding-block: 2.5em 3em;
 
+  // Past ~1200px the cards would stretch edge to edge; the heading and intro
+  // above keep the full width
   .btcpay-plans {
-    margin-block: 2.5em 2em;
+    max-width: 66rem;
+    margin: 2.5em auto 2em;
   }
 
   .btcpay-plans__track {
