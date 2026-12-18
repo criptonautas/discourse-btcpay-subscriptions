@@ -245,7 +245,7 @@
 
   // Core styles a label as flex-start, which shrinks the body to the left
   align-items: stretch;
-  padding: 2em 1.5em;
+  padding: 2.75em 1.75em;
   border: 1px solid var(--primary-low);
   border-radius: 0.75em;
   background: var(--secondary);
@@ -430,6 +430,30 @@
   &__note {
     text-align: center;
     color: var(--danger);
+  }
+}
+
+// /tickets is the storefront: the row of plans takes the whole content
+// width, with room above and below. The 24rem cap stays for billing.
+.btcpay-page.btcpay-tickets-page {
+  // The nautas theme caps every #main-outlet child with this variable and
+  // !important; clearing it here is the one override that wins cleanly.
+  --d-max-width-topic: none;
+  max-width: none;
+  padding-block: 2.5em 3em;
+
+  .btcpay-plans {
+    margin-block: 2.5em 2em;
+  }
+
+  .btcpay-plans__track {
+    gap: 1.5em;
+  }
+}
+
+@media (width >= 640px) {
+  .btcpay-tickets-page .btcpay-plan {
+    max-width: none;
   }
 }
 
