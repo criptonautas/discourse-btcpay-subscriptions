@@ -41,13 +41,18 @@ export default {
           return;
         }
 
-        element
-          .querySelectorAll('[data-wrap="btcpay-plans"]')
-          .forEach((target) => {
-            target.classList.add("btcpay-post-embed");
-            target.replaceChildren();
-            helper.renderGlimmer(target, BtcpayCheckout);
-          });
+        // One picker per post: each one fetches the plans and the viewer's
+        // subscription, and any poster can write the wrap as often as they like.
+        const [target, ...extra] = element.querySelectorAll(
+          '[data-wrap="btcpay-plans"]'
+        );
+        extra.forEach((wrap) => wrap.remove());
+
+        if (target) {
+          target.classList.add("btcpay-post-embed");
+          target.replaceChildren();
+          helper.renderGlimmer(target, BtcpayCheckout);
+        }
       });
     });
   },

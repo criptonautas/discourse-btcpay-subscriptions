@@ -105,6 +105,15 @@ describe "BTCPay anonymous checkout" do
       expect(DiscourseBtcpay.get_claim("buyer@example.com")).to be_nil
     end
 
+    it "drops the claim and the invite when the subscription ends unclaimed" do
+      deliver(type: "PlanStarted", subscriber: subscriber)
+
+      deliver(type: "SubscriberDisabled", reason: "Expired", subscriber: subscriber)
+
+      expect(DiscourseBtcpay.get_claim("buyer@example.com")).to be_nil
+      expect(Invite.where(email: "buyer@example.com").count).to eq(0)
+    end
+
     it "waits for a direct signup to confirm the email before attaching" do
       deliver(type: "PlanStarted", subscriber: subscriber)
 

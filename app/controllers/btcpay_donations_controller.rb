@@ -51,6 +51,8 @@ module DiscourseBtcpay
                       status: :bad_gateway
       end
 
+      DiscourseBtcpay.store_pending_donation(invoice_id, current_user.id)
+
       card = card_payment?
 
       # A card donation is the same POS invoice opened on the Stripe method, so

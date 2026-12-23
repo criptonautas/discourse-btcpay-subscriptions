@@ -58,6 +58,17 @@ describe Jobs::BtcpayReconcile do
     expect(DiscourseBtcpay.get_subscription(user.id)["status"]).to eq("active")
   end
 
+  it "revokes a stale pending record whose subscriber lapsed" do
+    store(status: "pending", updated_at: 2.days.ago)
+    group.add(user)
+    stub_request(:get, subscriber_url).to_return(status: 200, body: remote(active: false).to_json)
+
+    described_class.new.execute({})
+
+    expect(group.reload.users).not_to include(user)
+    expect(DiscourseBtcpay.get_subscription(user.id)["status"]).to eq("expired")
+  end
+
   it "revokes the group when BTCPay says the subscriber lapsed" do
     store(status: "active")
     group.add(user)

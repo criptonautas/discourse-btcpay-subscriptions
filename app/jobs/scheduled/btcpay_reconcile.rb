@@ -54,7 +54,7 @@ module Jobs
           remote = api.subscriber(customer_id)
         rescue DiscourseBtcpay::BtcpayApi::NotFound
           # The subscriber is gone from BTCPay entirely
-          if %w[active disputed].include?(local["status"])
+          if holds_access?(local)
             Rails.logger.warn("DiscourseBtcpay: Subscriber #{customer_id} not found remotely, deactivating user #{user_id}")
             manager.deactivate(user_id: user_id, reason: "expired")
             fixed += 1
@@ -94,7 +94,7 @@ module Jobs
 
       # A disputed member keeps access while staff decide, but not past the
       # subscription itself ending.
-      if %w[active disputed].include?(local_status) && !active_remotely
+      if holds_access?(local) && !active_remotely
         reason = remote["isSuspended"] ? "cancelled" : "expired"
         Rails.logger.info("DiscourseBtcpay: Fixing drift: user #{user_id} active → #{reason}")
         manager.deactivate(user_id: user_id, reason: reason)
@@ -114,6 +114,13 @@ module Jobs
 
       manager.update_from_subscriber(user_id: user_id, subscriber: remote) if local_status == "active"
       false
+    end
+
+    # Older "pending" records could overwrite an active one and keep its group,
+    # so one that never settled is swept like an active one.
+    def holds_access?(local)
+      %w[active disputed].include?(local["status"]) ||
+        (local["status"] == "pending" && stale_pending?(local))
     end
 
     # A pending record with no customer id never got as far as a subscriber.

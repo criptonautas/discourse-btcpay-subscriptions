@@ -147,6 +147,20 @@ after_initialize do
       OpenSSL::HMAC.hexdigest("SHA256", key, "#{DONATION_ORDER_PREFIX}:#{payload}")[0, 32]
     end
 
+    # /donate remembers each invoice it opened: the POS is public and takes any
+    # order id, so a signed one reused there must credit nobody.
+    def self.store_pending_donation(invoice_id, user_id)
+      ::PluginStore.set(PLUGIN_NAME, "pending_donation:#{invoice_id}", user_id)
+    end
+
+    def self.pending_donation_user(invoice_id)
+      ::PluginStore.get(PLUGIN_NAME, "pending_donation:#{invoice_id}")
+    end
+
+    def self.clear_pending_donation(invoice_id)
+      ::PluginStore.remove(PLUGIN_NAME, "pending_donation:#{invoice_id}")
+    end
+
     def self.donation_recorded?(invoice_id)
       ::PluginStore.get(PLUGIN_NAME, "donation:#{invoice_id}").present?
     end
@@ -325,21 +339,14 @@ after_initialize do
       ::PluginStore.set(PLUGIN_NAME, "processed_deliveries", (processed << delivery_id).last(5000))
     end
 
+    HMAC_FAILURES_KEY = "btcpay_hmac_failures"
+
+    # Anyone can send a bad signature, so this costs one Redis counter and at
+    # most one admin message an hour, however many arrive.
     def self.log_hmac_failure
-      failures = ::PluginStore.get(PLUGIN_NAME, "hmac_failures") || { count: 0, last_at: nil }
-      failures[:count] += 1
-      failures[:last_at] = Time.now.iso8601
-      ::PluginStore.set(PLUGIN_NAME, "hmac_failures", failures)
-
-      if failures[:count] >= 3
-        notify_admin(:hmac_failures, count: failures[:count])
-        failures[:count] = 0
-        ::PluginStore.set(PLUGIN_NAME, "hmac_failures", failures)
-      end
-    end
-
-    def self.reset_hmac_failures
-      ::PluginStore.set(PLUGIN_NAME, "hmac_failures", { count: 0, last_at: nil })
+      count = ::Discourse.redis.incr(HMAC_FAILURES_KEY)
+      ::Discourse.redis.expire(HMAC_FAILURES_KEY, 1.hour.to_i) if count == 1
+      notify_admin(:hmac_failures, count: count) if count == 3
     end
 
     # key → discourse_btcpay.alerts.<key>.{subject,body}, rendered in the
