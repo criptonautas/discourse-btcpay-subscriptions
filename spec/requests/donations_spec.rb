@@ -126,7 +126,7 @@ describe DiscourseBtcpay::BtcpayDonationsController do
       other = Fabricate(:user)
 
       settle(order_id: "btcpay-donation:#{user.id}:abc123")
-      settle(invoice_id: "INV-D2", order_id: signed.sub(":#{user.id}:", ":#{other.id}:"))
+      settle(invoice_id: "INV-D2", order_id: signed.sub(":#{user.id}:") { ":#{other.id}:" })
 
       expect(PluginStore.get(DiscourseBtcpay::PLUGIN_NAME, "donor:#{user.id}")).to be_nil
       expect(PluginStore.get(DiscourseBtcpay::PLUGIN_NAME, "donor:#{other.id}")).to be_nil
