@@ -90,6 +90,37 @@ describe DiscourseBtcpay::BtcpayWebhookController do
     expect(response.status).to eq(401)
   end
 
+  it "alerts an admin once, however many bad signatures arrive" do
+    Fabricate(:admin)
+    Discourse.redis.del(DiscourseBtcpay::HMAC_FAILURES_KEY)
+
+    expect { 10.times { post_webhook({ type: "PlanStarted" }.to_json) } }.to change {
+      Topic.where(archetype: Archetype.private_message).count
+    }.by(1)
+  end
+
+  it "ignores a plan that is not in the configured offering" do
+    foreign = subscriber.merge(plan: { id: "plan-other", name: "Other" })
+    SiteSetting.btcpay_default_group = "premium"
+
+    deliver(type: "PlanStarted", subscriber: foreign)
+
+    expect(response.status).to eq(200)
+    expect(group.reload.users).not_to include(user)
+  end
+
+  it "keeps an active subscription active while a renewal confirms" do
+    deliver(type: "PlanStarted", subscriber: subscriber)
+
+    deliver(
+      type: "InvoiceProcessing",
+      invoiceId: "INV2",
+      metadata: { discourse_user_id: user.id.to_s, discourse_plan_id: "plan-1" }
+    )
+
+    expect(DiscourseBtcpay.get_subscription(user.id)["status"]).to eq("active")
+  end
+
   it "rejects a non-JSON content type" do
     body = { type: "PlanStarted", subscriber: subscriber }.to_json
     post_webhook(

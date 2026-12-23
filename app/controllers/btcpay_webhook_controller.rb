@@ -33,8 +33,6 @@ module DiscourseBtcpay
         return render json: { error: "invalid signature" }, status: :unauthorized
       end
 
-      DiscourseBtcpay.reset_hmac_failures
-
       event = JSON.parse(payload)
       event_type = event["type"]
       Rails.logger.info("DiscourseBtcpay: Received webhook event: #{event_type}")
@@ -204,6 +202,11 @@ module DiscourseBtcpay
       subscriber = subscriber_of(event)
       plan_id = plan_id_of(event)
 
+      if plan_id.present? && !plan_of_our_offering?(plan_id)
+        Rails.logger.warn("DiscourseBtcpay: Plan #{plan_id} is not in the configured offering, ignoring")
+        return
+      end
+
       if user_id.blank? && plan_id.present? && invite_buyer(event, plan_id)
         return
       end
@@ -221,10 +224,33 @@ module DiscourseBtcpay
       )
     end
 
+    # The webhook is per store, and a store can hold other offerings whose
+    # plans must not grant our groups.
+    def plan_of_our_offering?(plan_id)
+      return true if DiscourseBtcpay.remote_plan(plan_id)
+
+      plans = DiscourseBtcpay.remote_plans(refresh: true)
+      # Unknown rather than foreign: fail the delivery so BTCPay retries it.
+      raise "could not read the offering's plans" if plans.empty?
+
+      plans.any? { |plan| plan["id"] == plan_id }
+    end
+
+    # The buyer never made an account, so nothing else would end this: the
+    # claim and the invite carrying the group go with the subscription.
+    def drop_claim(event)
+      email = customer_email(event)
+      claim = DiscourseBtcpay.get_claim(email) if email.present?
+      return unless claim && claim["customer_id"] == customer_id_of(event)
+
+      DiscourseBtcpay.clear_claim(email)
+      Invite.where(email: email.downcase, redemption_count: 0).find_each(&:trash!)
+    end
+
     # reason is "Suspension" or "Expired"
     def handle_subscriber_disabled(event)
       user_id = resolve_user_id(event)
-      return unless user_id
+      return drop_claim(event) unless user_id
 
       reason = event["reason"].to_s.casecmp("suspension").zero? ? "cancelled" : "expired"
       BtcpaySubscriptionManager.new.deactivate(user_id: user_id, reason: reason)
@@ -234,11 +260,14 @@ module DiscourseBtcpay
     def handle_phase_changed(event)
       user_id = resolve_user_id(event)
       subscriber = subscriber_of(event)
-      return unless user_id && subscriber
+      return unless subscriber
+
+      ended = subscriber["phase"].to_s.casecmp("expired").zero? || subscriber["isActive"] == false
+      return (drop_claim(event) if ended) unless user_id
 
       manager = BtcpaySubscriptionManager.new
 
-      if subscriber["phase"].to_s.casecmp("expired").zero? || subscriber["isActive"] == false
+      if ended
         manager.deactivate(user_id: user_id, reason: "expired")
       else
         manager.update_from_subscriber(user_id: user_id, subscriber: subscriber)
@@ -370,12 +399,18 @@ module DiscourseBtcpay
       DiscourseBtcpay.clear_payment_progress(user_id)
       return true if DiscourseBtcpay.donation_recorded?(invoice_id)
 
+      unless DiscourseBtcpay.pending_donation_user(invoice_id) == user_id
+        Rails.logger.warn("DiscourseBtcpay: Donation #{invoice_id} was not opened by /donate, ignoring")
+        return true
+      end
+
       DiscourseBtcpay.record_donation(
         user_id: user_id,
         invoice_id: invoice_id,
         amount: amount,
         currency: currency
       )
+      DiscourseBtcpay.clear_pending_donation(invoice_id)
       DiscourseBtcpay.reward_donor(user, amount)
 
       Rails.logger.info("DiscourseBtcpay: Recorded #{amount} #{currency} donation from #{user.username}")
@@ -474,6 +509,9 @@ module DiscourseBtcpay
     # An invoice that was never paid in time. Only a pending record is
     # affected — a settled subscription keeps its access.
     def handle_invoice_expired(event)
+      # An abandoned donation; a part-paid one may still be settled by hand.
+      DiscourseBtcpay.clear_pending_donation(event["invoiceId"]) unless event["partiallyPaid"]
+
       user_id = resolve_user_id(event)
       return unless user_id
 

@@ -87,6 +87,9 @@ module DiscourseBtcpay
     # InvoiceProcessing — payment seen, not confirmed. No group access yet.
     def mark_pending(user_id:, plan_id:, customer_id: nil)
       existing = DiscourseBtcpay.get_subscription(user_id) || {}
+      # A renewal in flight: "pending" must keep meaning "no group yet", or
+      # nothing would revoke this record if the renewal never settles.
+      return if %w[active disputed].include?(existing["status"])
 
       data = existing.merge({
         "plan_id" => plan_id,

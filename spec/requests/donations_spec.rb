@@ -64,6 +64,7 @@ describe DiscourseBtcpay::BtcpayDonationsController do
       expect(response.status).to eq(200)
       expect(stub).to have_been_requested
       expect(response.parsed_body["invoice_id"]).to eq("INV-D1")
+      expect(DiscourseBtcpay.pending_donation_user("INV-D1")).to eq(user.id)
       expect(response.parsed_body["checkout_url"]).to eq(
         "https://btcpay.example.com/i/INV-D1"
       )
@@ -105,8 +106,10 @@ describe DiscourseBtcpay::BtcpayDonationsController do
     def settle(
       invoice_id: "INV-D1",
       amount: "10",
-      order_id: DiscourseBtcpay.donation_order_id(user.id)
+      order_id: DiscourseBtcpay.donation_order_id(user.id),
+      opened: true
     )
+      DiscourseBtcpay.store_pending_donation(invoice_id, user.id) if opened
       deliver(
         type: "InvoiceSettled",
         invoiceId: invoice_id,
@@ -128,6 +131,12 @@ describe DiscourseBtcpay::BtcpayDonationsController do
       expect(PluginStore.get(DiscourseBtcpay::PLUGIN_NAME, "donor:#{user.id}")).to be_nil
       expect(PluginStore.get(DiscourseBtcpay::PLUGIN_NAME, "donor:#{other.id}")).to be_nil
       expect(UserBadge.where(badge_id: badge.id).count).to eq(0)
+    end
+
+    it "ignores a signed order id on an invoice /donate did not open" do
+      settle(opened: false)
+
+      expect(PluginStore.get(DiscourseBtcpay::PLUGIN_NAME, "donor:#{user.id}")).to be_nil
     end
 
     it "credits the donor and never touches groups" do
