@@ -120,7 +120,7 @@ la página.
 Todos los textos visibles están traducidos (el plugin incluye inglés y español) y se pueden sobrescribir de dos formas:
 
 - **Ajustes del sitio** para los textos principales: `btcpay_button_label`, `btcpay_card_button_label`, `btcpay_tickets_title`, `btcpay_tickets_intro`, `btcpay_landing_title`, `btcpay_landing_intro`, `btcpay_landing_points`, `btcpay_billing_title`, `btcpay_billing_intro`, `btcpay_nav_label`. Si los dejas vacíos se usa la traducción del idioma de cada usuario; si los rellenas, ese texto se muestra a todo el mundo.
-- **Landing para visitantes sin sesión** en `/tickets`: `btcpay_landing_points` lleva un `Título: texto` por ítem, `btcpay_landing_quotes` una `Cita — nombre` por ítem (vacío la oculta) y `btcpay_landing_link` es la dirección del segundo botón (vacío lo oculta).
+- **Landing para visitantes sin sesión** en `/tickets`: `btcpay_landing_points` lleva un `Título: texto` por ítem, `btcpay_landing_quotes` una `Cita — nombre — URL del avatar` por ítem (el avatar es opcional, vacío oculta la sección) y `btcpay_landing_link` es la dirección del segundo botón (vacío lo oculta).
 - **Admin → Personalizar → Texto** para cualquier otro texto, incluidas versiones por idioma. Busca `btcpay.` para ver todas las claves.
 
 ### 4. Configuración de Nginx

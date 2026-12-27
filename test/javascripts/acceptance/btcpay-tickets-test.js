@@ -221,7 +221,8 @@ acceptance("BTCPay | Tickets page when logged out", function (needs) {
     invite_only: false,
     btcpay_landing_title: "Curso abierto",
     btcpay_landing_points: "Leer: capítulo 1: completo|Practicar",
-    btcpay_landing_quotes: "Un antes y un después — nauta",
+    btcpay_landing_quotes:
+      "Un antes y un después — nauta — /images/avatar.png|Sin avatar — otro",
     btcpay_landing_link: "https://example.com/curso",
   });
 
@@ -241,6 +242,10 @@ acceptance("BTCPay | Tickets page when logged out", function (needs) {
       .dom(".btcpay-landing__quotes blockquote")
       .hasText("Un antes y un después");
     assert.dom(".btcpay-landing__quotes cite").hasText("nauta");
+    assert
+      .dom(".btcpay-landing__quote img")
+      .exists({ count: 1 }, "the avatar is optional")
+      .hasAttribute("src", "/images/avatar.png");
     assert
       .dom(".btcpay-landing__link")
       .hasAttribute("href", "https://example.com/curso");

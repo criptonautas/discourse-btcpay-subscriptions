@@ -494,42 +494,42 @@
     gap: 0.75em;
   }
 
-  &__points,
-  &__quotes ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: 1.25em;
-    max-width: 66rem;
-    margin: 0 auto;
+  // Ruled rows, not boxes: three cards here would compete with the plans
+  &__points {
+    max-width: 44rem;
+    margin: 3em auto;
     padding: 0;
+    border-bottom: 1px solid var(--primary-low);
     list-style: none;
   }
 
-  &__points {
-    margin-block: 3em;
-  }
-
   &__point {
-    padding: 1.25em;
-    border: var(--cn-border, 1px solid var(--primary-low));
-    border-radius: var(--cn-radius, 0.75em);
-    box-shadow: var(--cn-shadow-sm, none);
+    display: grid;
+    gap: 0.35em 2em;
+    padding: 1.25em 0;
+    border-top: 1px solid var(--primary-low);
+
+    @media (width >= 640px) {
+      grid-template-columns: 13rem 1fr;
+      align-items: baseline;
+    }
 
     h2 {
       margin: 0;
-      font-size: var(--font-up-1);
+      font-size: var(--font-up-2);
       line-height: 1.25;
     }
 
     p {
-      margin: 0.5em 0 0;
+      margin: 0;
       color: var(--primary-high);
       line-height: 1.5;
     }
   }
 
   &__quotes {
-    margin-top: 3em;
+    max-width: 44rem;
+    margin: 3em auto 0;
 
     h2 {
       margin: 0 0 1em;
@@ -539,20 +539,41 @@
       text-align: center;
     }
 
+    ul {
+      display: grid;
+      gap: 1.5em;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  &__quote {
+    display: flex;
+    gap: 0.75em;
+    padding-inline-start: 1em;
+    border-inline-start: 3px solid var(--tertiary);
+
+    img {
+      flex: none;
+      width: 2.5em;
+      height: 2.5em;
+      border-radius: 50%;
+      background: var(--primary-low);
+      object-fit: cover;
+    }
+
     blockquote {
       margin: 0;
       padding: 0;
-      padding-inline-start: 1rem;
       border: none;
-      border-inline-start: 3px solid var(--tertiary);
       background: none;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     cite {
       display: block;
-      margin-top: 0.5em;
-      padding-inline-start: calc(1rem + 3px);
+      margin-top: 0.4em;
       color: var(--primary-medium);
       font-size: var(--font-down-1);
       font-style: normal;

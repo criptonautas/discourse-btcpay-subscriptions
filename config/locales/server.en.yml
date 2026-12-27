@@ -24,7 +24,7 @@ en:
     btcpay_landing_title: "Heading for logged-out visitors on /tickets (blank = translated default)"
     btcpay_landing_intro: "Intro for logged-out visitors on /tickets (blank = translated default)"
     btcpay_landing_points: "Highlights for logged-out visitors, one per item, written as Title: text (blank = translated default)"
-    btcpay_landing_quotes: "Member quotes for logged-out visitors, one per item, written as Quote — name (blank = hidden)"
+    btcpay_landing_quotes: "Member quotes for logged-out visitors, one per item, written as Quote — name — avatar URL, the avatar being optional (blank = hidden)"
     btcpay_landing_link: "Address of the second button for logged-out visitors (blank = hidden)"
     btcpay_billing_title: "Heading on the profile billing tab (blank = translated default)"
     btcpay_billing_intro: "Intro on the billing tab (blank = translated default)"

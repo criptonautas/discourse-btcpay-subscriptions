@@ -6,14 +6,8 @@ import { btcpayText } from "../lib/btcpay-text";
 import BtcpayPageHeader from "./btcpay-page-header";
 
 // List settings, and the translations behind them, join their items with "|"
-function splitItems(list, separator) {
-  return (list || "")
-    .split("|")
-    .filter((item) => item.trim())
-    .map((item) => {
-      const [head, ...rest] = item.split(separator);
-      return { head: head.trim(), tail: rest.join(separator).trim() };
-    });
+function splitItems(list) {
+  return (list || "").split("|").filter((item) => item.trim());
 }
 
 // Members get the plain header; a logged-out visitor gets a short landing
@@ -28,13 +22,18 @@ export default class BtcpayTicketsLayout extends Component {
         this.siteSettings,
         "btcpay_landing_points",
         "btcpay.landing.points"
-      ),
-      ":"
-    );
+      )
+    ).map((item) => {
+      const [title, ...rest] = item.split(":");
+      return { title: title.trim(), text: rest.join(":").trim() };
+    });
   }
 
   get quotes() {
-    return splitItems(this.siteSettings.btcpay_landing_quotes, " — ");
+    return splitItems(this.siteSettings.btcpay_landing_quotes).map((item) => {
+      const [text, name, avatar] = item.split(" — ").map((part) => part.trim());
+      return { text, name, avatar };
+    });
   }
 
   get canSignUp() {
@@ -81,9 +80,9 @@ export default class BtcpayTicketsLayout extends Component {
           <ul class="btcpay-landing__points">
             {{#each this.points as |point|}}
               <li class="btcpay-landing__point">
-                <h2>{{point.head}}</h2>
-                {{#if point.tail}}
-                  <p>{{point.tail}}</p>
+                <h2>{{point.title}}</h2>
+                {{#if point.text}}
+                  <p>{{point.text}}</p>
                 {{/if}}
               </li>
             {{/each}}
@@ -97,11 +96,23 @@ export default class BtcpayTicketsLayout extends Component {
             <h2>{{i18n "btcpay.landing.quotes_title"}}</h2>
             <ul>
               {{#each this.quotes as |quote|}}
-                <li>
-                  <blockquote>{{quote.head}}</blockquote>
-                  {{#if quote.tail}}
-                    <cite>{{quote.tail}}</cite>
+                <li class="btcpay-landing__quote">
+                  {{#if quote.avatar}}
+                    <img
+                      src={{quote.avatar}}
+                      alt=""
+                      width="40"
+                      height="40"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                    />
                   {{/if}}
+                  <div>
+                    <blockquote>{{quote.text}}</blockquote>
+                    {{#if quote.name}}
+                      <cite>{{quote.name}}</cite>
+                    {{/if}}
+                  </div>
                 </li>
               {{/each}}
             </ul>
