@@ -104,6 +104,7 @@ export default class BtcpayCheckout extends Component {
   @tracked progress = null;
   @tracked currentLoaded = false;
   @tracked closed = false;
+  @tracked plansLoaded = false;
 
   pollTimer = null;
   pollCount = 0;
@@ -224,6 +225,7 @@ export default class BtcpayCheckout extends Component {
       const result = await ajax("/btcpay/plans");
       this.plans = result.plans || [];
       this.closed = !!result.closed;
+      this.plansLoaded = true;
     } catch (e) {
       this.error = extractError(e);
     }
@@ -565,7 +567,7 @@ export default class BtcpayCheckout extends Component {
               {{/if}}
             {{/if}}
           </div>
-        {{else}}
+        {{else if this.plansLoaded}}
           <p class="btcpay-no-plans">
             {{if this.closed this.closedText (i18n "btcpay.checkout.no_plans")}}
           </p>

@@ -117,7 +117,8 @@ on your forum, or embed the picker in a pinned topic and skip the page.
 
 Every user-facing string is translated (English and Spanish ship with the plugin) and can be overridden two ways:
 
-- **Site settings** for the headline strings — `btcpay_button_label`, `btcpay_card_button_label`, `btcpay_tickets_title`, `btcpay_tickets_intro`, `btcpay_billing_title`, `btcpay_billing_intro`, `btcpay_nav_label`. Leave one blank and the translation for each viewer's locale is used; fill it in and that exact text is shown to everyone.
+- **Site settings** for the headline strings — `btcpay_button_label`, `btcpay_card_button_label`, `btcpay_tickets_title`, `btcpay_tickets_intro`, `btcpay_landing_title`, `btcpay_landing_intro`, `btcpay_landing_points`, `btcpay_billing_title`, `btcpay_billing_intro`, `btcpay_nav_label`. Leave one blank and the translation for each viewer's locale is used; fill it in and that exact text is shown to everyone.
+- **Landing for logged-out visitors** on `/tickets`: `btcpay_landing_points` takes one `Title: text` per item, `btcpay_landing_quotes` one `Quote — name` per item (blank hides it), and `btcpay_landing_link` is the address of the second button (blank hides it).
 - **Admin → Customize → Text** for anything else, including per-locale overrides. Search for `btcpay.` to find every key.
 
 ### 4. Nginx Configuration

@@ -213,3 +213,38 @@ acceptance("BTCPay | Tickets page with three plans", function (needs) {
       .hasText("Most popular");
   });
 });
+
+acceptance("BTCPay | Tickets page when logged out", function (needs) {
+  needs.settings({
+    btcpay_enabled: true,
+    allow_new_registrations: true,
+    invite_only: false,
+    btcpay_landing_title: "Curso abierto",
+    btcpay_landing_points: "Leer: capítulo 1: completo|Practicar",
+    btcpay_landing_quotes: "Un antes y un después — nauta",
+    btcpay_landing_link: "https://example.com/curso",
+  });
+
+  needs.pretender((server, helper) => {
+    server.get("/btcpay/plans", () => helper.response(PLANS));
+  });
+
+  test("wraps the plans in a landing built from the settings", async function (assert) {
+    await visit("/tickets");
+
+    assert.dom(".btcpay-page-title").hasText("Curso abierto");
+    assert.dom(".btcpay-landing__point").exists({ count: 2 });
+    assert
+      .dom(".btcpay-landing__point:first-of-type p")
+      .hasText("capítulo 1: completo", "only the first colon splits");
+    assert
+      .dom(".btcpay-landing__quotes blockquote")
+      .hasText("Un antes y un después");
+    assert.dom(".btcpay-landing__quotes cite").hasText("nauta");
+    assert
+      .dom(".btcpay-landing__link")
+      .hasAttribute("href", "https://example.com/curso");
+    assert.dom(".btcpay-landing__signup").exists();
+    assert.dom(".btcpay-plan").exists({ count: 2 });
+  });
+});
