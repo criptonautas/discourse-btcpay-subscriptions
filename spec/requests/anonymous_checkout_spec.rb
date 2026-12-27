@@ -57,6 +57,13 @@ describe "BTCPay anonymous checkout" do
       .to_return(status: 200, body: { id: "chk_1", invoiceId: "INV9" }.to_json)
   end
 
+  it "shows the plans to a logged-out visitor even when buying needs an account" do
+    get "/btcpay/plans.json"
+
+    expect(response.status).to eq(200)
+    expect(response.parsed_body["plans"].map { |p| p["plan_id"] }).to eq(["plan-1"])
+  end
+
   it "refuses a logged-out buyer by default" do
     post "/btcpay/checkout.json", params: { plan_id: "plan-1" }
 

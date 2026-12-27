@@ -204,6 +204,8 @@
 // a readable width instead of filling the page. Flex, not grid: auto-fit
 // counts columns by the max width and wraps three to 2 + 1.
 .btcpay-plans {
+  // A fieldset defaults to min-content, which would widen the page on phones
+  min-width: 0;
   margin: 0 0 1.5em;
   padding: 0;
   border: none;
@@ -457,6 +459,118 @@
 @media (width >= 640px) {
   .btcpay-tickets-page .btcpay-plan {
     max-width: none;
+  }
+}
+
+// /tickets for a logged-out visitor. Borders and shadows come from the nautas
+// theme when it is there, and fall back to plain Discourse ones.
+.btcpay-landing {
+  &__hero {
+    max-width: 44rem;
+    margin: 0 auto;
+    text-align: center;
+
+    .btcpay-page-title {
+      margin: 0 0 0.4em;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      text-wrap: balance;
+    }
+
+    .btcpay-page-intro {
+      margin: 0 auto 1.5em;
+      font-size: var(--font-up-1);
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+  }
+
+  // Ruled rows, not boxes: three cards here would compete with the plans
+  &__points {
+    max-width: 44rem;
+    margin: 3em auto;
+    padding: 0;
+    border-bottom: 1px solid var(--primary-low);
+    list-style: none;
+  }
+
+  &__point {
+    display: grid;
+    gap: 0.35em 2em;
+    padding: 1.25em 0;
+    border-top: 1px solid var(--primary-low);
+
+    @media (width >= 640px) {
+      grid-template-columns: 13rem 1fr;
+      align-items: baseline;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--font-up-2);
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0;
+      color: var(--primary-high);
+      line-height: 1.5;
+    }
+  }
+
+  &__quotes {
+    max-width: 44rem;
+    margin: 3em auto 0;
+
+    h2 {
+      margin: 0 0 1em;
+      font-size: var(--font-up-3);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+
+    ul {
+      display: grid;
+      gap: 1.5em;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  &__quote {
+    display: flex;
+    gap: 0.75em;
+    padding-inline-start: 1em;
+    border-inline-start: 3px solid var(--tertiary);
+
+    img {
+      flex: none;
+      width: 2.5em;
+      height: 2.5em;
+      border-radius: 50%;
+      background: var(--primary-low);
+      object-fit: cover;
+    }
+
+    blockquote {
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      line-height: 1.45;
+    }
+
+    cite {
+      display: block;
+      margin-top: 0.4em;
+      color: var(--primary-medium);
+      font-size: var(--font-down-1);
+      font-style: normal;
+    }
   }
 }
 

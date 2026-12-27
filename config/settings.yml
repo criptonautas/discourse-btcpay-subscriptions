@@ -77,6 +77,26 @@ btcpay:
     default: ""
     client: true
     description: "Intro paragraph on /tickets. Blank uses the translated default."
+  btcpay_landing_title:
+    default: ""
+    client: true
+    description: "Heading logged-out visitors see on /tickets. Blank uses the translated default."
+  btcpay_landing_intro:
+    default: ""
+    client: true
+    description: "Intro logged-out visitors see on /tickets. Blank uses the translated default."
+  btcpay_landing_points:
+    default: ""
+    client: true
+    type: list
+    list_type: simple
+    description: "Highlights for logged-out visitors, each as Title: text. Blank uses the translated default."
+  btcpay_landing_quotes:
+    default: ""
+    client: true
+    type: list
+    list_type: simple
+    description: "Member quotes for logged-out visitors, each as Quote — name — avatar URL (optional). Blank hides the section."
   btcpay_billing_title:
     default: ""
     client: true

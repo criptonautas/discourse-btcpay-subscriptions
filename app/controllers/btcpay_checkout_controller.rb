@@ -4,7 +4,8 @@ module DiscourseBtcpay
   class BtcpayCheckoutController < ::ApplicationController
     requires_plugin DiscourseBtcpay::PLUGIN_NAME
 
-    before_action :ensure_can_buy
+    # The plans and prices are public; only buying needs an account
+    before_action :ensure_can_buy, except: :plans
     before_action :ensure_btcpay_configured
     before_action :ensure_plans_open, only: :create
 
