@@ -487,13 +487,6 @@
     }
   }
 
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75em;
-  }
-
   // Ruled rows, not boxes: three cards here would compete with the plans
   &__points {
     max-width: 44rem;

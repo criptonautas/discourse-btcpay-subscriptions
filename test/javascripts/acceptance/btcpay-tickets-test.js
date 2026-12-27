@@ -223,7 +223,6 @@ acceptance("BTCPay | Tickets page when logged out", function (needs) {
     btcpay_landing_points: "Leer: capítulo 1: completo|Practicar",
     btcpay_landing_quotes:
       "Un antes y un después — nauta — /images/avatar.png|Sin avatar — otro",
-    btcpay_landing_link: "https://example.com/curso",
   });
 
   needs.pretender((server, helper) => {
@@ -246,9 +245,6 @@ acceptance("BTCPay | Tickets page when logged out", function (needs) {
       .dom(".btcpay-landing__quote img")
       .exists({ count: 1 }, "the avatar is optional")
       .hasAttribute("src", "/images/avatar.png");
-    assert
-      .dom(".btcpay-landing__link")
-      .hasAttribute("href", "https://example.com/curso");
     assert.dom(".btcpay-landing__signup").exists();
     assert.dom(".btcpay-plan").exists({ count: 2 });
   });

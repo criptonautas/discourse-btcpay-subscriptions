@@ -33,7 +33,6 @@ es:
         intro: "Elegí un plan y accedé apenas se confirma tu pago."
         points: "Elegí tu plan: Compará qué desbloquea cada uno.|Creá tu cuenta: Lleva un minuto.|Pagá a tu manera: Cripto a través de BTCPay Server, directo a la comunidad."
         signup: "Crear cuenta"
-        link_label: "Conocer más"
         quotes_title: "Dicen en la comunidad"
 
       checkout:

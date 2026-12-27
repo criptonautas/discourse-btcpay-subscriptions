@@ -96,11 +96,7 @@ btcpay:
     client: true
     type: list
     list_type: simple
-    description: "Member quotes for logged-out visitors, each as Quote — name. Blank hides the section."
-  btcpay_landing_link:
-    default: ""
-    client: true
-    description: "Address of the second button for logged-out visitors. Blank hides it."
+    description: "Member quotes for logged-out visitors, each as Quote — name — avatar URL (optional). Blank hides the section."
   btcpay_billing_title:
     default: ""
     client: true

@@ -33,7 +33,6 @@ en:
         intro: "Pick a plan and get access as soon as your payment is confirmed."
         points: "Pick a plan: Compare what each one unlocks.|Create your account: It takes a minute.|Pay your way: Crypto through BTCPay Server, straight to the community."
         signup: "Create account"
-        link_label: "Learn more"
         quotes_title: "What members say"
 
       checkout:

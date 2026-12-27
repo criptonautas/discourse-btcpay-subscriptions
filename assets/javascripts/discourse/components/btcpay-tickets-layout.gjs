@@ -56,24 +56,14 @@ export default class BtcpayTicketsLayout extends Component {
         <header class="btcpay-landing__hero">
           <BtcpayPageHeader @page="landing" />
 
-          <div class="btcpay-landing__actions">
-            {{#if this.canSignUp}}
-              <a
-                href={{this.signupUrl}}
-                class="btn btn-primary btcpay-landing__signup"
-              >
-                {{i18n "btcpay.landing.signup"}}
-              </a>
-            {{/if}}
-            {{#if this.siteSettings.btcpay_landing_link}}
-              <a
-                href={{this.siteSettings.btcpay_landing_link}}
-                class="btn btn-default btcpay-landing__link"
-              >
-                {{i18n "btcpay.landing.link_label"}}
-              </a>
-            {{/if}}
-          </div>
+          {{#if this.canSignUp}}
+            <a
+              href={{this.signupUrl}}
+              class="btn btn-primary btcpay-landing__signup"
+            >
+              {{i18n "btcpay.landing.signup"}}
+            </a>
+          {{/if}}
         </header>
 
         {{#if this.points.length}}
